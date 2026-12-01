@@ -506,7 +506,7 @@ public:
     auto chunk_token(std::size_t index) const -> uint64_t
     {
         auto info = get_chunk_info(m_buffer, index);
-        VERIFY(info.is_committed(), "Chunk is not committed", info);
+        VERIFY(info.is_committed(), "Chunk is not committed", index);
         return info.token();
     }
 
@@ -516,7 +516,7 @@ public:
     auto chunk_offset(std::size_t index) const -> uint64_t
     {
         auto info = get_chunk_info(m_buffer, index);
-        VERIFY(info.is_committed(), "Chunk is not committed", info);
+        VERIFY(info.is_committed(), "Chunk is not committed", index);
         return info.offset();
     }
 
@@ -526,7 +526,7 @@ public:
     auto has_committed_entry(std::size_t index) const -> bool
     {
         auto info = get_chunk_info(m_buffer, index);
-        VERIFY(info.is_committed(), "Chunk is not committed", info);
+        VERIFY(info.is_committed(), "Chunk is not committed", index);
         return has_committed_entry(m_buffer, info);
     }
 
@@ -552,7 +552,7 @@ private:
 
     void set_current_chunk(const chunk_info& info)
     {
-        VERIFY(info.is_committed(), "Chunk is not committed", info);
+        VERIFY(info.is_committed(), "Chunk is not committed", info.index());
         // Check that if the current chunk is committed, the current chunk token
         // should be less that the new chunk token.
         if (m_current_chunk.is_committed())
@@ -666,7 +666,7 @@ private:
     static auto has_committed_entry(std::span<const uint8_t> buffer,
                                     const chunk_info& info) -> bool
     {
-        VERIFY(info.is_committed(), "Chunk is not committed", info);
+        VERIFY(info.is_committed(), "Chunk is not committed", info.index());
 
         const auto offset = info.offset();
         if (offset + detail::buffer_format::entry_header_size > buffer.size())

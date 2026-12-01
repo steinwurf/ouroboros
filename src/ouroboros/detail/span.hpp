@@ -8,6 +8,7 @@
 
 #include <cstddef>
 #include <type_traits>
+#include <vector>
 #include <verify/verify.hpp>
 
 namespace std
