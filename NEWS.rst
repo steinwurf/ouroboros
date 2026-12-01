@@ -6,7 +6,11 @@ every change, see the Git log.
 
 Latest
 ------
-* tbd
+* Major: Update verify to version 7.
+* Minor: Remove the GCC Oldest and Clang Oldest CI builds.
+* Minor: Use ``VERIFY_EQ``, ``VERIFY_NE``, ``VERIFY_LT``, ``VERIFY_LE``,
+  ``VERIFY_GT`` and ``VERIFY_GE`` for comparisons, which print both values
+  on failure.
 
 5.0.0
 -----

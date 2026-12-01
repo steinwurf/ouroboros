@@ -142,8 +142,8 @@ inline auto create_or_open_and_map_shm(
                 make_error_code(ouroboros::error::shared_memory_map_failed));
         }
 
-        VERIFY(reinterpret_cast<uintptr_t>(ptr) % 8 == 0,
-               "Mapped shared memory is not 8-byte aligned");
+        VERIFY_EQ(reinterpret_cast<uintptr_t>(ptr) % 8, 0U,
+                  "Mapped shared memory is not 8-byte aligned");
 
         if (!try_reserve_backing_with_posix_fallocate(fd, size))
         {
@@ -198,8 +198,8 @@ inline auto create_or_open_and_map_shm(
             make_error_code(ouroboros::error::shared_memory_map_failed));
     }
 
-    VERIFY(reinterpret_cast<uintptr_t>(ptr) % 8 == 0,
-           "Mapped shared memory is not 8-byte aligned");
+    VERIFY_EQ(reinterpret_cast<uintptr_t>(ptr) % 8, 0U,
+              "Mapped shared memory is not 8-byte aligned");
 
     if (existing_size != size)
     {

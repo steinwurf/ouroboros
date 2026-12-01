@@ -243,10 +243,10 @@ public:
     auto read_next_entry() -> tl::expected<entry, std::error_code>
     {
         VERIFY(!m_buffer.empty(), "Reader not configured");
-        VERIFY(m_offset != 0, "Reader not properly configured - offset is 0");
-        VERIFY(m_offset % detail::buffer_format::entry_alignment == 0,
-               "Offset not aligned", m_offset,
-               detail::buffer_format::entry_alignment);
+        VERIFY_NE(m_offset, 0U, "Reader not properly configured - offset is 0");
+        VERIFY_EQ(m_offset % detail::buffer_format::entry_alignment, 0U,
+                  "Offset not aligned", m_offset,
+                  detail::buffer_format::entry_alignment);
 
         if (m_writer_finished)
         {
@@ -269,9 +269,9 @@ public:
                     make_error_code(ouroboros::error::buffer_restarted));
             }
 
-            VERIFY(m_offset % detail::buffer_format::entry_alignment == 0,
-                   "Offset not aligned", m_offset,
-                   detail::buffer_format::entry_alignment);
+            VERIFY_EQ(m_offset % detail::buffer_format::entry_alignment, 0U,
+                      "Offset not aligned", m_offset,
+                      detail::buffer_format::entry_alignment);
             // Implicit wrap: no room for header.
             if (m_offset + detail::buffer_format::entry_header_size >
                 m_buffer.size())
@@ -411,13 +411,11 @@ public:
             else
             {
                 // Normal entry (length >= 4)
-                VERIFY(length >= detail::buffer_format::entry_header_size,
-                       "Entry length smaller than header size", length,
-                       detail::buffer_format::entry_header_size);
+                VERIFY_GE(length, detail::buffer_format::entry_header_size,
+                          "Entry length smaller than header size");
                 // Check that the entry fits in the buffer.
-                VERIFY(m_offset + length <= m_buffer.size(),
-                       "Entry exceeds buffer bounds", m_offset, length,
-                       m_buffer.size());
+                VERIFY_LE(m_offset + length, m_buffer.size(),
+                          "Entry exceeds buffer bounds", m_offset, length);
 
                 // Extract payload
                 const std::size_t payload_size =
@@ -506,7 +504,7 @@ public:
     auto chunk_token(std::size_t index) const -> uint64_t
     {
         auto info = get_chunk_info(m_buffer, index);
-        VERIFY(info.is_committed(), "Chunk is not committed", info);
+        VERIFY(info.is_committed(), "Chunk is not committed", index);
         return info.token();
     }
 
@@ -516,7 +514,7 @@ public:
     auto chunk_offset(std::size_t index) const -> uint64_t
     {
         auto info = get_chunk_info(m_buffer, index);
-        VERIFY(info.is_committed(), "Chunk is not committed", info);
+        VERIFY(info.is_committed(), "Chunk is not committed", index);
         return info.offset();
     }
 
@@ -526,7 +524,7 @@ public:
     auto has_committed_entry(std::size_t index) const -> bool
     {
         auto info = get_chunk_info(m_buffer, index);
-        VERIFY(info.is_committed(), "Chunk is not committed", info);
+        VERIFY(info.is_committed(), "Chunk is not committed", index);
         return has_committed_entry(m_buffer, info);
     }
 
@@ -552,23 +550,21 @@ private:
 
     void set_current_chunk(const chunk_info& info)
     {
-        VERIFY(info.is_committed(), "Chunk is not committed", info);
+        VERIFY(info.is_committed(), "Chunk is not committed", info.index());
         // Check that if the current chunk is committed, the current chunk token
         // should be less that the new chunk token.
         if (m_current_chunk.is_committed())
         {
-            VERIFY(m_current_chunk.token() < info.token(),
-                   "Current chunk token is greater than new chunk token",
-                   m_current_chunk.token(), info.token());
+            VERIFY_LT(m_current_chunk.token(), info.token(),
+                      "Current chunk token is greater than new chunk token");
         }
         m_current_chunk = info;
         m_offset = m_current_chunk.offset();
-        VERIFY(m_offset % detail::buffer_format::entry_alignment == 0,
-               "Chunk offset is not aligned to entry alignment", m_offset,
-               detail::buffer_format::entry_alignment);
-        VERIFY(m_offset <= m_buffer.size(),
-               "Chunk offset is greater than buffer size", m_offset,
-               m_buffer.size());
+        VERIFY_EQ(m_offset % detail::buffer_format::entry_alignment, 0U,
+                  "Chunk offset is not aligned to entry alignment", m_offset,
+                  detail::buffer_format::entry_alignment);
+        VERIFY_LE(m_offset, m_buffer.size(),
+                  "Chunk offset is greater than buffer size");
         m_entries_read_in_current_chunk = 0;
     }
 
@@ -666,7 +662,7 @@ private:
     static auto has_committed_entry(std::span<const uint8_t> buffer,
                                     const chunk_info& info) -> bool
     {
-        VERIFY(info.is_committed(), "Chunk is not committed", info);
+        VERIFY(info.is_committed(), "Chunk is not committed", info.index());
 
         const auto offset = info.offset();
         if (offset + detail::buffer_format::entry_header_size > buffer.size())

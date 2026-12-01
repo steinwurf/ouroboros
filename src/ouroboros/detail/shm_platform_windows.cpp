@@ -129,8 +129,8 @@ auto create_or_open_and_map_file(const std::string& path, std::size_t size)
                 make_error_code(ouroboros::error::shared_memory_map_failed));
         }
 
-        VERIFY(reinterpret_cast<uintptr_t>(ptr) % 8 == 0,
-               "Mapped shared memory is not 8-byte aligned");
+        VERIFY_EQ(reinterpret_cast<uintptr_t>(ptr) % 8, 0U,
+                  "Mapped shared memory is not 8-byte aligned");
 
         shm_handle handle;
         handle.handle = reinterpret_cast<void*>(hMap);
@@ -180,8 +180,8 @@ auto create_or_open_and_map_file(const std::string& path, std::size_t size)
             make_error_code(ouroboros::error::shared_memory_map_failed));
     }
 
-    VERIFY(reinterpret_cast<uintptr_t>(ptr) % 8 == 0,
-           "Mapped shared memory is not 8-byte aligned");
+    VERIFY_EQ(reinterpret_cast<uintptr_t>(ptr) % 8, 0U,
+              "Mapped shared memory is not 8-byte aligned");
 
     shm_handle handle;
     handle.handle = reinterpret_cast<void*>(hMap);
@@ -278,8 +278,8 @@ auto create_or_open_and_map_shm(shm_backing backing, const std::string& name,
             return tl::make_unexpected(existing_size.error());
         }
 
-        VERIFY(reinterpret_cast<uintptr_t>(ptr) % 8 == 0,
-               "Mapped shared memory is not 8-byte aligned");
+        VERIFY_EQ(reinterpret_cast<uintptr_t>(ptr) % 8, 0U,
+                  "Mapped shared memory is not 8-byte aligned");
 
         shm_handle handle;
         handle.handle = reinterpret_cast<void*>(hMap);
@@ -294,8 +294,8 @@ auto create_or_open_and_map_shm(shm_backing backing, const std::string& name,
             make_error_code(ouroboros::error::shared_memory_map_failed));
     }
 
-    VERIFY(reinterpret_cast<uintptr_t>(ptr) % 8 == 0,
-           "Mapped shared memory is not 8-byte aligned");
+    VERIFY_EQ(reinterpret_cast<uintptr_t>(ptr) % 8, 0U,
+              "Mapped shared memory is not 8-byte aligned");
 
     shm_handle handle;
     handle.handle = reinterpret_cast<void*>(hMap);
