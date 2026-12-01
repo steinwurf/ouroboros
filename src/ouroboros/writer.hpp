@@ -160,20 +160,21 @@ public:
               std::size_t chunk_count, uint64_t buffer_id = 0,
               bool force_init = false) -> tl::expected<void, configure_error>
     {
-        VERIFY(buffer.data() != nullptr, "Buffer span must not be null!");
-        VERIFY(buffer.size() > 0, "Buffer span must not be empty!");
-        VERIFY(chunk_count > 0, "chunk_count must be greater than 0!");
+        VERIFY_NE(buffer.data(), nullptr, "Buffer span must not be null!");
+        VERIFY_GT(buffer.size(), 0U, "Buffer span must not be empty!");
+        VERIFY_GT(chunk_count, 0U, "chunk_count must be greater than 0!");
         const auto chunk_table_size =
             (chunk_count * detail::buffer_format::chunk_row_size);
         const auto chunks_size = chunk_count * chunk_target_size;
         const auto expected_buffer_size =
             detail::buffer_format::buffer_header_size + chunk_table_size +
             chunks_size;
-        VERIFY(buffer.size() >= expected_buffer_size,
-               "Buffer span is too small for the given chunk_target_size and "
-               "chunk_count");
-        VERIFY(reinterpret_cast<uintptr_t>(buffer.data()) % 8 == 0,
-               "Buffer must be 8-byte aligned!");
+        VERIFY_GE(
+            buffer.size(), expected_buffer_size,
+            "Buffer span is too small for the given chunk_target_size and "
+            "chunk_count");
+        VERIFY_EQ(reinterpret_cast<uintptr_t>(buffer.data()) % 8, 0U,
+                  "Buffer must be 8-byte aligned!");
 
         // Check if buffer is previously initialized
         if (detail::buffer_format::is_initialized(buffer))
@@ -245,16 +246,16 @@ public:
     void write(std::string_view entry)
     {
         VERIFY(!m_buffer.empty(), "Writer not configured");
-        VERIFY(m_offset != 0, "Writer not properly configured - offset is 0");
+        VERIFY_NE(m_offset, 0U, "Writer not properly configured - offset is 0");
         VERIFY(!m_finished, "Writer has already finished");
-        VERIFY(entry.data() != nullptr, "Entry payload must not be null");
-        VERIFY(entry.size() > 0, "Entry size must be greater than 0");
+        VERIFY_NE(entry.data(), nullptr, "Entry payload must not be null");
+        VERIFY_GT(entry.size(), 0U, "Entry size must be greater than 0");
 
         auto payload_size = entry.size();
         uint32_t total_entry_size =
             detail::buffer_format::entry_header_size + payload_size;
-        VERIFY(payload_size <= max_entry_size(),
-               "Entry payload size exceeds maximum entry size");
+        VERIFY_LE(payload_size, max_entry_size(),
+                  "Entry payload size exceeds maximum entry size");
 
         // Align offset to 4-byte boundary for entry header
         m_offset = detail::buffer_format::align_up(
@@ -286,9 +287,9 @@ public:
             m_offset = detail::buffer_format::compute_buffer_header_size(
                 m_chunk_count);
             // Verify that the offset is aligned to the entry alignment
-            VERIFY(m_offset % detail::buffer_format::entry_alignment == 0,
-                   "Offset is not aligned to entry alignment", m_offset,
-                   detail::buffer_format::entry_alignment);
+            VERIFY_EQ(m_offset % detail::buffer_format::entry_alignment, 0U,
+                      "Offset is not aligned to entry alignment", m_offset,
+                      detail::buffer_format::entry_alignment);
             initialize_chunk(detail::buffer_format::chunk_row(
                                  m_buffer, m_current_chunk_index),
                              m_offset, m_total_entries_written);
@@ -297,8 +298,8 @@ public:
         // Get current chunk offset
         auto chunk_offset = detail::buffer_format::get_chunk_offset(
             m_buffer, m_current_chunk_index);
-        VERIFY(chunk_offset <= m_offset, "Chunk offset is greater than offset",
-               chunk_offset, m_offset);
+        VERIFY_LE(chunk_offset, m_offset,
+                  "Chunk offset is greater than offset");
         auto written_in_chunk = m_offset - chunk_offset;
         if (written_in_chunk >= m_chunk_target_size)
         {
@@ -314,9 +315,8 @@ public:
             }
 
             m_current_chunk_index++;
-            VERIFY(m_current_chunk_index < m_chunk_count,
-                   "Current chunk index exceeds chunk count",
-                   m_current_chunk_index, m_chunk_count);
+            VERIFY_LT(m_current_chunk_index, m_chunk_count,
+                      "Current chunk index exceeds chunk count");
             initialize_chunk(detail::buffer_format::chunk_row(
                                  m_buffer, m_current_chunk_index),
                              m_offset, m_total_entries_written);
@@ -331,9 +331,8 @@ public:
             (written_in_chunk + total_entry_size - 1) / m_chunk_target_size;
         // This should never happen as we just checked that the entry fits in
         // the buffer
-        VERIFY(overlapping_chunks <= m_chunk_count - m_current_chunk_index,
-               "Overlapping chunks exceed chunk count", overlapping_chunks,
-               m_chunk_count - m_current_chunk_index);
+        VERIFY_LE(overlapping_chunks, m_chunk_count - m_current_chunk_index,
+                  "Overlapping chunks exceed chunk count");
         for (auto i = 1; i <= overlapping_chunks; i++)
         {
             auto chunk_index = m_current_chunk_index + i;
@@ -422,7 +421,7 @@ public:
     void finish()
     {
         VERIFY(!m_buffer.empty(), "Writer not configured");
-        VERIFY(m_offset != 0, "Writer not properly configured - offset is 0");
+        VERIFY_NE(m_offset, 0U, "Writer not properly configured - offset is 0");
         VERIFY(!m_finished, "Writer has already finished");
 
         // Align offset to 4-byte boundary for entry header
@@ -441,9 +440,9 @@ public:
             m_offset = detail::buffer_format::compute_buffer_header_size(
                 m_chunk_count);
             // Verify that the offset is aligned to the entry alignment
-            VERIFY(m_offset % detail::buffer_format::entry_alignment == 0,
-                   "Offset is not aligned to entry alignment", m_offset,
-                   detail::buffer_format::entry_alignment);
+            VERIFY_EQ(m_offset % detail::buffer_format::entry_alignment, 0U,
+                      "Offset is not aligned to entry alignment", m_offset,
+                      detail::buffer_format::entry_alignment);
             initialize_chunk(detail::buffer_format::chunk_row(
                                  m_buffer, m_current_chunk_index),
                              m_offset, m_total_entries_written);
@@ -660,9 +659,9 @@ private:
     static void initialize_chunk(std::span<uint8_t> info, uint64_t offset,
                                  uint64_t token)
     {
-        VERIFY(offset % detail::buffer_format::entry_alignment == 0,
-               "Chunk offset is not aligned to entry alignment", offset,
-               detail::buffer_format::entry_alignment);
+        VERIFY_EQ(offset % detail::buffer_format::entry_alignment, 0U,
+                  "Chunk offset is not aligned to entry alignment", offset,
+                  detail::buffer_format::entry_alignment);
 
         // Store token first
         detail::atomic::store_release(detail::buffer_format::chunk_token(info),
@@ -690,12 +689,11 @@ private:
     void write_header(std::span<uint8_t> buffer, uint32_t chunk_count,
                       uint64_t buffer_id)
     {
-        VERIFY(buffer.size() >= detail::buffer_format::buffer_header_size,
-               "Buffer size must be at least {}",
-               detail::buffer_format::buffer_header_size);
-        VERIFY(reinterpret_cast<uintptr_t>(buffer.data()) % alignof(uint64_t) ==
-                   0,
-               "Buffer must be 8-byte aligned");
+        VERIFY_GE(buffer.size(), detail::buffer_format::buffer_header_size,
+                  "Buffer size must be at least {}");
+        VERIFY_EQ(reinterpret_cast<uintptr_t>(buffer.data()) %
+                      alignof(uint64_t),
+                  0U, "Buffer must be 8-byte aligned");
 
         // Write header fields first (magic written last to ensure fully
         // initialized buffer)

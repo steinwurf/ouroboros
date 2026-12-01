@@ -49,11 +49,11 @@ inline constexpr auto entry_header(std::span<Byte> buffer)
     static_assert(std::is_same_v<std::remove_const_t<Byte>, uint8_t>,
                   "entry_header expects a span of uint8_t");
 
-    VERIFY(buffer.size() >= entry_header_size,
-           "Buffer too small for entry header");
+    VERIFY_GE(buffer.size(), entry_header_size,
+              "Buffer too small for entry header");
 
-    VERIFY(reinterpret_cast<uintptr_t>(buffer.data()) % alignof(uint32_t) == 0,
-           "Buffer not properly aligned for entry header");
+    VERIFY_EQ(reinterpret_cast<uintptr_t>(buffer.data()) % alignof(uint32_t),
+              0U, "Buffer not properly aligned for entry header");
 
     return reinterpret_cast<
         std::conditional_t<std::is_const_v<Byte>, const uint32_t*, uint32_t*>>(
@@ -67,10 +67,10 @@ inline constexpr auto chunk_offset(std::span<Byte> buffer)
     static_assert(std::is_same_v<std::remove_const_t<Byte>, uint8_t>,
                   "chunk_offset expects a span of uint8_t");
 
-    VERIFY(buffer.size() >= chunk_row_size, "Buffer too small for chunk row");
+    VERIFY_GE(buffer.size(), chunk_row_size, "Buffer too small for chunk row");
 
-    VERIFY(reinterpret_cast<uintptr_t>(buffer.data()) % alignof(uint64_t) == 0,
-           "Buffer not properly aligned for chunk offset");
+    VERIFY_EQ(reinterpret_cast<uintptr_t>(buffer.data()) % alignof(uint64_t),
+              0U, "Buffer not properly aligned for chunk offset");
 
     return reinterpret_cast<
         std::conditional_t<std::is_const_v<Byte>, const uint64_t*, uint64_t*>>(
@@ -84,10 +84,10 @@ inline constexpr auto chunk_token(std::span<Byte> buffer)
     static_assert(std::is_same_v<std::remove_const_t<Byte>, uint8_t>,
                   "chunk_token expects a span of uint8_t");
 
-    VERIFY(buffer.size() >= chunk_row_size, "Buffer too small for chunk row");
+    VERIFY_GE(buffer.size(), chunk_row_size, "Buffer too small for chunk row");
 
-    VERIFY(reinterpret_cast<uintptr_t>(buffer.data()) % alignof(uint64_t) == 0,
-           "Buffer not properly aligned for chunk token");
+    VERIFY_EQ(reinterpret_cast<uintptr_t>(buffer.data()) % alignof(uint64_t),
+              0U, "Buffer not properly aligned for chunk token");
 
     return reinterpret_cast<
         std::conditional_t<std::is_const_v<Byte>, const uint64_t*, uint64_t*>>(
@@ -188,8 +188,7 @@ inline auto read_value(const uint8_t* buffer) -> T
 template <typename T>
 inline void write_value(std::span<uint8_t> buffer, T value)
 {
-    VERIFY(buffer.size() >= sizeof(T), "Buffer too small for value", sizeof(T),
-           buffer.size());
+    VERIFY_GE(buffer.size(), sizeof(T), "Buffer too small for value");
     std::memcpy(buffer.data(), &value, sizeof(value));
 }
 

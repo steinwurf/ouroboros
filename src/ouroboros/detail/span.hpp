@@ -57,13 +57,13 @@ public:
               typename = std::enable_if_t<!std::is_const_v<U>>>
     span(std::vector<U, Allocator>& vec) : m_ptr(vec.data()), m_size(vec.size())
     {
-        VERIFY(m_ptr != nullptr, "Vector must not be empty");
+        VERIFY_NE(m_ptr, nullptr, "Vector must not be empty");
     }
 
     template <typename U = T, typename = std::enable_if_t<!std::is_const_v<U>>>
     span(const std::vector<U>& vec) : m_ptr(vec.data()), m_size(vec.size())
     {
-        VERIFY(m_ptr != nullptr, "Vector must not be empty");
+        VERIFY_NE(m_ptr, nullptr, "Vector must not be empty");
     }
 
     // Allow conversion from non-const to const span
@@ -71,7 +71,7 @@ public:
                               std::is_convertible<U (*)[], T (*)[]>::value>>
     span(const span<U>& other) : m_ptr(other.data()), m_size(other.size())
     {
-        VERIFY(m_ptr != nullptr, "Other span must not be empty");
+        VERIFY_NE(m_ptr, nullptr, "Other span must not be empty");
     }
 
     // Allow conversion from non-const vector to const span
@@ -81,14 +81,14 @@ public:
     span(const std::vector<U, Allocator>& vec) :
         m_ptr(vec.data()), m_size(vec.size())
     {
-        VERIFY(m_ptr != nullptr, "Vector must not be empty");
+        VERIFY_NE(m_ptr, nullptr, "Vector must not be empty");
     }
 
     // Constructor from other span
     template <typename U>
     span(span<U>& other) : m_ptr(other.data()), m_size(other.size())
     {
-        VERIFY(m_ptr != nullptr, "Other span must not be empty");
+        VERIFY_NE(m_ptr, nullptr, "Other span must not be empty");
     }
 
     // Size of the span
@@ -125,15 +125,15 @@ public:
     // access operator
     T& operator[](size_type index) const
     {
-        VERIFY(index < m_size, "Index out of bounds!");
+        VERIFY_LT(index, m_size, "Index out of bounds!");
         return m_ptr[index];
     }
 
     // subspan
     span<T> subspan(size_type offset, size_type count) const
     {
-        VERIFY(offset + count <= m_size, "Subspan out of bounds!", offset,
-               count, m_size);
+        VERIFY_LE(offset + count, m_size, "Subspan out of bounds!", offset,
+                  count);
         return span<T>(m_ptr + offset, count);
     }
 
