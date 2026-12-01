@@ -10,7 +10,7 @@ from waflib.Build import BuildContext
 
 
 APPNAME = "ouroboros"
-VERSION = "5.0.0"
+VERSION = "6.0.0"
 
 
 def options(ctx):
